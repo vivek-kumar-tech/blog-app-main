@@ -1,0 +1,65 @@
+import axios from 'axios';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { BACKEND_URL } from '../utils.js';
+
+export const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [blogs, setBlogs] = useState();
+  const [profile, setProfile] = useState();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const { data } = await axios.get(
+          `${BACKEND_URL}/api/users/my-profile`,
+          {
+            withCredentials: true,
+          }
+        );
+
+        console.log(data.user);
+        setProfile(data.user);
+        setIsAuthenticated(true);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    const fetchBlogs = async () => {
+      try {
+        const { data } = await axios.get(
+          `${BACKEND_URL}/api/blogs/all-blogs`,
+          {
+            withCredentials: true,
+          }
+        );
+
+        console.log(data.allBlogs);
+        setBlogs(data.allBlogs);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchBlogs();
+    fetchProfile();
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        blogs,
+        profile,
+        isAuthenticated,
+        setIsAuthenticated,
+        setProfile,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => useContext(AuthContext);
